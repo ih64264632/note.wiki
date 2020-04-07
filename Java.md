@@ -46,12 +46,12 @@ GC根对象包括：
 内存整齐度：复制=标记—整理>标记—清除
 内存利用率：标记—整理=标记—清除>复制
 
-## 内存机制
-1. 堆（Heap）：一个Java虚拟实例中只存在一个堆空间,是Java内存管理中最大的一块，也是被所有的线程所共享的一块，在虚拟机启动的时候创建。基于Generation算法（Generational Collector）划分为新生代、年老代和持久代。新生代又被进一步划分为Eden和Survivor区，最后Survivor由FromSpace（Survivor0）和ToSpace（Survivor1）组成。所有通过new创建的对象的内存都在堆中分配，其大小可以通过-Xmx和-Xms来控制。
+## JVM内存划分
+1. 堆（Heap）：被所有的线程所共享，在虚拟机启动的时候创建。基于Generation算法（Generational Collector）划分为新生代、年老代和持久代。新生代又被进一步划分为Eden和Survivor区，最后Survivor由FromSpace（Survivor0）和ToSpace（Survivor1）组成。所有通过new创建的对象的内存都在堆中分配，其大小可以通过-Xmx和-Xms来控制。
 2. 方法区（Method Area）：和Heap一样,也是被所有线程所共享的一块，存放了要加载的类信息、静态变量、final类型的常量、属性和方法信息。JVM用持久代(PermanetGeneration)来存放方法区，可通过-XX:PermSize和-XX:MaxPermSize来指定最小值和最大值。
-3. 栈（JavaStack）：JVM Stacks 是属于线程私有的,他的生命周期和线程的相同。每个线程执行每个方法的时候都会在栈中申请一个栈帧，每个栈帧包括局部变量区和操作数栈，用于存放此次方法调用过程中的临时变量、参数和中间结果。
-4. 程序计数器（Program Counter）：每一个线程都有它自己的PC寄存器，也是该线程启动时创建的。PC寄存器的内容总是指向下一条将被执行指令的饿地址，这里的地址可以是一个本地指针，也可以是在方法区中相对应于该方法起始指令的偏移量。
-5. 本地方法栈（Native method stack）用于支持native方法的执行，存储了每个native方法调用的状态。
+3. 栈（JavaStack）：线程私有。他的生命周期和线程的相同。每个线程执行每个方法的时候都会在栈中申请一个栈帧，每个栈帧包括局部变量区和操作数栈，用于存放此次方法调用过程中的临时变量、参数和中间结果。
+4. 程序计数器（Program Counter）：线程私有。PC寄存器的内容总是指向下一条将被执行指令的饿地址，这里的地址可以是一个本地指针，也可以是在方法区中相对应于该方法起始指令的偏移量。
+5. 本地方法栈（Native method stack）：线程私有。用于支持native方法的执行，存储了每个native方法调用的状态。
 ## 分代回收
 ### 新生代
 在方法中new一个对象，用完后被回收，这就是一个新生代对象。新生代内存按照8:1:1的比例分为一个Eden区和两个Survivor(Survivor0,Survivor1)区。大部分对象在Eden区中生成。当新对象生成，Eden Space申请失败（因为空间不足等），则会发起一次GC(Minor GC/Scavenge GC，复制算法)。
